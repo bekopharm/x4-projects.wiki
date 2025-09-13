@@ -1,20 +1,28 @@
-# Quick install manual:
+# Quick install manual for X4 8.x:
 
-* Clone [this](https://github.com/bekopharm/x4-projects/tree/linux-compat) somewhere and symlink `game/extensions/sn_mod_support_apis` to the folder `sn_mod_support_apis` from the checkout (move an existing folder outside of extensions!)
-* Install lua5.1-socket on your system (lua5.4-socket does NOT work)
-* symlink `/lib64/lua/5.1/socket/*` to `game/ui/core/lualibs/` OR `game/extensions/sn_mod_support_apis/lua/c_library/socket/` - path depends on your system
-* Grab any .cat and .dat files (subst_01.cat, subst_01.dat, and so on) from [the official](https://www.nexusmods.com/x4foundations/mods/503?tab=files) `sn_mod_support_apis` extension and drop them into the folder `/sn_mod_support_apis/` too [1].
-* Start the game and go to Options Menu => Extension Options => Named Pipes API and enter the ABSOLUTE path to your savegame folder at "Pipe Prefix Linux". Mine is `/home/beko/.config/EgoSoft/X4/save` - ymmv.
+**Do not use symlinks. That is no longer accepted by X4 since version 7.x**
 
-That's it. Pipe servers should spawn on new/loaded games in that save folder, e.g.: `~/.config/EgoSoft/X4/save/x4_python_host.xml`
+* Clone [this](https://github.com/bekopharm/x4-projects/tree/linux-compat) somewhere and COPY `extensions/sn_mod_support_apis` from the checkout to the to the `extensions` folder of X4 (move an existing `sn_mod_support_apis` folder outside of extensions! Beware that Steam may overwrite this when you subscribed to the same mod on Steam!).
+* Install `lua5.1-socket` on your system (`lua5.4-socket` does **NOT work**)
+* Copy `/lib64/lua/5.1/socket/*` to `game/ui/core/lualibs/` OR `game/extensions/sn_mod_support_apis/ui/c_library/socket/` - path depends on your system
+* Launch X4
+  * => Settings
+    * => Extensions
+      * => Set `Protective UI Mode` to **OFF**
+* Start/load a game (mods will not be loaded before)
+* Open Option menu (ESC)
+  * => Extensions Options
+    * => Named Pipes API
+      * => Pipe Prefix Linux
+        * => Note down _absolute_ path to savegame folder
 
-Why the save folder? It's the only folder I can unlink files from Lua. That's also why it needs the file ending ".xml" even when it's not an xml. It's a loophole in the DeleteSavegame() function. If you don't adjust this it will spawn in `/tmp` and has to be deleted manually after each tear-down!
+That's it. Pipe servers should spawn on new/loaded games in that save folder, e.g.: `~/.config/EgoSoft/X4/save/x4_python_host.xml` - use this for your external companion apps. How you point any external app to the socket is out of scope and may need additional tweaks in the app.
+
+Why the save folder? It's the only folder I can unlink files from Lua. That's also why it needs the file ending ".xml" even when it's not an xml. It's a loophole in the DeleteSavegame() function. In any other folder you'd have be deleted the sockets manually after each tear-down!
 
 For a quick test you can just tail the socket e.g. with netcat: `nc -U ~/.config/EgoSoft/X4/save/x4_external_game.xml` where new messages from extensions, like [X4-External-App](https://www.nexusmods.com/x4foundations/mods/818), should show up.
 
-Most documentation so far is inline in `linpipe.lua`, on the todo list.
-
-[1] This is basically just the packaged `ui/` folder but it requires the `X Catalog Tool` only available for Windows and while I know how the files can be created manually I still have to write a script to do so. The new menu options will not appear without this step.
+Most documentation so far is inline in `linpipe.lua` and `linux_pipe.lua`, further documentation is on the todo list.
 
 # Debug
 
@@ -42,7 +50,7 @@ A successful log might look like this:
 
 ```txt
 [=ERROR=] 21530.78 Looks like Linux, loading linpipe
-[=ERROR=] 21531.00 [LinPipe] looking for socket lib in the following paths: extensions/sn_mod_support_apis/lua/c_library/?.so;?.so;ui/core/lualibs/?.so
+[=ERROR=] 21531.00 [LinPipe] looking for socket lib in the following paths: extensions/sn_mod_support_apis/ui/c_library/?.so;?.so;ui/core/lualibs/?.so
 [=ERROR=] 21531.00 [LinPipe] socket/core.so was loaded
 [=ERROR=] 21531.00 [LinPipe]: LuaSocket 3.0.0 found, debug support is disabled
 [=ERROR=] 21531.00 [LinPipe] socket/unix.so was loaded
@@ -51,7 +59,7 @@ A successful log might look like this:
 [=ERROR=] 21531.00 [LinPipe]: Creating new socket server at /home/beko/.config/EgoSoft/X4/save/x4simpit.xml
 [=ERROR=] 21531.00 [LinPipe]: Struct ready x4simpit
 [=ERROR=] 21531.00 [LinPipe]: Returning pipe x4simpit
-[=ERROR=] 21531.00 [LinPipe] looking for socket lib in the following paths: extensions/sn_mod_support_apis/lua/c_library/?.so;?.so;ui/core/lualibs/?.so
+[=ERROR=] 21531.00 [LinPipe] looking for socket lib in the following paths: extensions/sn_mod_support_apis/ui/c_library/?.so;?.so;ui/core/lualibs/?.so
 [=ERROR=] 21531.00 [LinPipe] socket/core.so was loaded
 [=ERROR=] 21531.00 [LinPipe]: LuaSocket 3.0.0 found, debug support is disabled
 [=ERROR=] 21531.00 [LinPipe] socket/unix.so was loaded
